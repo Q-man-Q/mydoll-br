@@ -36,6 +36,21 @@ jobs:
           restore-keys: |
             br-dl-2025.02-
 
+      - name: Cache Buildroot ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.buildroot-ccache
+          key: br-ccache-2025.02-${{ github.sha }}
+          restore-keys: |
+            br-ccache-2025.02-
+
+      - name: Download soar static package manager into rootfs overlay
+        run: |
+          mkdir -p mydoll-external/board/mydoll/rootfs_overlay/usr/bin
+          curl -fsSL -o mydoll-external/board/mydoll/rootfs_overlay/usr/bin/soar \
+            https://github.com/pkgforge/soar/releases/latest/download/soar-x86_64-linux
+          chmod +x mydoll-external/board/mydoll/rootfs_overlay/usr/bin/soar
+
       - name: Configure and build MyDoll
         run: |
           export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
