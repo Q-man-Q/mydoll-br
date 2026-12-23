@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout MyDoll external tree
@@ -45,7 +45,7 @@ jobs:
             O="$PWD/out" \
             BR2_EXTERNAL="$PWD/mydoll-external" \
             mydoll_defconfig
-          make -C out -j"$(nproc)"
+          make -C out
 
       - name: Upload bzImage and rootfs.ext4
         uses: actions/upload-artifact@v4
