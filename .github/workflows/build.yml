@@ -19,9 +19,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            bc binutils build-essential bzip2 cpio file findutils \
-            g++ gcc gzip libncurses-dev make patch perl python3 \
-            rsync sed tar unzip wget
+            bc binutils bison build-essential bzip2 cpio file findutils \
+            flex g++ gcc gzip libelf-dev libncurses-dev libssl-dev \
+            make patch perl python3 rsync sed tar unzip wget
 
       - name: Clone Buildroot 2025.02 LTS
         run: |
