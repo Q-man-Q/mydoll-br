@@ -1,0 +1,57 @@
+name: Build MyDoll Linux
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout MyDoll external tree
+        uses: actions/checkout@v4
+        with:
+          path: mydoll-external
+
+      - name: Install Buildroot dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            bc binutils build-essential bzip2 cpio file findutils \
+            g++ gcc gzip libncurses-dev make patch perl python3 \
+            rsync sed tar unzip wget
+
+      - name: Clone Buildroot 2025.02 LTS
+        run: |
+          git clone --depth 1 --branch 2025.02 \
+            https://github.com/buildroot/buildroot.git buildroot
+
+      - name: Cache Buildroot downloads
+        uses: actions/cache@v4
+        with:
+          path: buildroot/dl
+          key: br-dl-2025.02-${{ hashFiles('mydoll-external/configs/mydoll_defconfig') }}
+          restore-keys: |
+            br-dl-2025.02-
+
+      - name: Configure and build MyDoll
+        run: |
+          export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+          umask 0022
+          mkdir -p out
+          make -C buildroot \
+            O="$PWD/out" \
+            BR2_EXTERNAL="$PWD/mydoll-external" \
+            mydoll_defconfig
+          make -C out -j"$(nproc)"
+
+      - name: Upload bzImage and rootfs.ext4
+        uses: actions/upload-artifact@v4
+        with:
+          name: mydoll-images
+          path: |
+            out/images/bzImage
+            out/images/rootfs.ext4
+          retention-days: 14

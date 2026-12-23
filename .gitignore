@@ -1,0 +1,6 @@
+images/
+out/
+buildroot/
+*.img
+*.ext4
+bzImage
